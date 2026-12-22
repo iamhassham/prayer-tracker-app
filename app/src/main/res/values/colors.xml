@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- First frame before Compose draws; matches the top of the light gradient. -->
+    <color name="window_background">#FBF9F4</color>
+    <!-- Adaptive icon backdrop — matches the white frame of the provided artwork. -->
+    <color name="ic_launcher_background">#FFFFFF</color>
+</resources>

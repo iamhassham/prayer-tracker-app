@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Allows the user's own device-to-device transfer / local backup to carry the
+  prayer database and settings. No cloud service of the app's own is involved.
+-->
+<full-backup-content>
+    <include domain="database" path="salah_tracker.db" />
+    <include domain="sharedpref" path="." />
+    <include domain="file" path="datastore" />
+</full-backup-content>

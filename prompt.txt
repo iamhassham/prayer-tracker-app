@@ -1,0 +1,1251 @@
+================================================================================
+ BUILD A COMPLETE ANDROID PRAYER TRACKER APP - APK READY
+ Original project brief / specification
+================================================================================
+
+CONTEXT NOTES (from prior research)
+--------------------------------------------------------------------------------
+Current prayer-tracking apps and Android guidance were reviewed. Useful patterns
+include calendar-based prayer history, weekly/monthly progress, streaks,
+per-prayer statistics, and local-first/offline storage. Current Android guidance
+favors Jetpack Compose for UI, Room for structured local data, and DataStore for
+lightweight preferences. [1]
+
+
+================================================================================
+ROLE
+================================================================================
+Act as a senior Android engineer, UI/UX designer, software architect, QA
+engineer, and release engineer.
+
+Your task is to design, implement, test, and package a complete Android
+prayer-tracking application.
+
+I do not want only sample code, pseudocode, wireframes, or a partially
+implemented project.
+
+The final deliverable must be a working Android application that can be built
+into a release .apk and installed on a real Android phone.
+
+The application should be simple, clean, modern, aesthetically pleasing, fast,
+privacy-focused, and completely usable without an internet connection.
+
+
+================================================================================
+1. PRODUCT CONCEPT
+================================================================================
+Build a personal Salah / Prayer Tracker application.
+
+The primary purpose is to allow a user to record whether they completed the five
+daily obligatory prayers:
+
+    1. Fajr
+    2. Dhuhr
+    3. Asr
+    4. Maghrib
+    5. Isha
+
+The user should be able to:
+
+    * View today's prayers.
+    * Mark prayers as completed using simple checkboxes/buttons.
+    * Navigate to any previous date.
+    * View prayer history through a calendar.
+    * See which prayers were completed or missed.
+    * View missed-prayer statistics.
+    * View completion statistics.
+    * Select any custom date range and see statistics for that period.
+    * View monthly and yearly summaries.
+    * Keep all data locally on the device.
+    * Use the application without creating an account.
+    * Use the application without internet access.
+
+The application should feel like a focused personal habit tracker for Salah,
+rather than a large Islamic lifestyle application.
+
+Do not add unnecessary features that distract from the core experience.
+
+
+================================================================================
+2. RESEARCH EXISTING APPS BEFORE IMPLEMENTING
+================================================================================
+Before coding, briefly inspect current prayer-tracking applications and use them
+as UX inspiration only.
+
+Look at patterns from applications such as:
+
+    * Muslim Pro
+    * Muslim Pillars / Pillars
+    * Athan
+    * Just Pray
+    * other well-reviewed Salah/prayer tracker applications
+
+Useful patterns to consider include:
+
+    * Calendar-based prayer history.
+    * Daily prayer checklist.
+    * Weekly/monthly statistics.
+    * Streaks.
+    * Per-prayer statistics.
+    * Visual progress indicators.
+    * Dark mode.
+    * Minimal interfaces.
+    * Privacy-first/local data storage.
+
+Do NOT copy their branding, assets, exact layouts, icons, text, or proprietary
+designs.
+
+Create an original UI.
+
+For inspiration, current apps demonstrate calendar/history tracking and progress
+visualization, while some emphasize local-only tracking and privacy. [2]
+
+
+================================================================================
+3. TECHNOLOGY STACK
+================================================================================
+Choose a modern, stable native Android stack.
+
+My preferred stack is:
+
+    * Kotlin
+    * Jetpack Compose
+    * Material 3
+    * MVVM
+    * Repository pattern
+    * Room Database for prayer records
+    * DataStore for application preferences/settings
+    * Kotlin Coroutines
+    * Kotlin Flow / StateFlow
+    * Navigation Compose
+    * JUnit / Android testing
+    * Gradle Kotlin DSL
+
+Use current stable versions that are compatible with each other.
+
+Do not blindly use outdated tutorials or dependencies.
+
+Jetpack Compose is the current preferred Android UI toolkit, while Android
+recommends Room for structured local persistence and DataStore for lightweight
+preference-style data. [3]
+
+Do not introduce unnecessary third-party libraries.
+
+Prefer AndroidX/Jetpack libraries whenever they provide the required
+functionality.
+
+
+================================================================================
+4. ARCHITECTURE
+================================================================================
+Use a clean and maintainable architecture.
+
+Suggested structure:
+
+    app/
+     |-- data/
+     |    |-- local/
+     |    |    |-- database/
+     |    |    |-- dao/
+     |    |    +-- entity/
+     |    |-- repository/
+     |    +-- preferences/
+     |
+     |-- domain/
+     |    |-- model/
+     |    |-- repository/
+     |    +-- usecase/
+     |
+     |-- presentation/
+     |    |-- navigation/
+     |    |-- home/
+     |    |-- calendar/
+     |    |-- statistics/
+     |    |-- settings/
+     |    +-- components/
+     |
+     |-- ui/
+     |    |-- theme/
+     |    |-- components/
+     |    +-- icons/
+     |
+     +-- utils/
+
+You may modify the structure when appropriate, but document the final
+architecture in README.md.
+
+Requirements:
+
+    * UI must not directly access Room.
+    * Composables must not directly perform database operations.
+    * ViewModels communicate with repositories/use cases.
+    * Repository abstracts data access.
+    * Business logic should be separated from UI.
+    * Avoid giant ViewModels.
+    * Avoid giant composables.
+    * Avoid unnecessary abstraction just for the sake of abstraction.
+    * Keep the project understandable to another Android developer.
+
+Follow modern Compose architecture practices and keep data operations in the
+data layer rather than directly inside composables. [4]
+
+
+================================================================================
+5. LOCAL DATABASE
+================================================================================
+All prayer history must be persisted locally.
+
+Use Room.
+
+Create a suitable database model. For example:
+
+    PrayerRecord
+    --------------------------------
+    id
+    date
+    prayer
+    status
+    completedAt
+    createdAt
+    updatedAt
+
+Where:
+
+    prayer:
+        FAJR
+        DHUHR
+        ASR
+        MAGHRIB
+        ISHA
+
+    status:
+        PENDING
+        COMPLETED
+        MISSED
+
+You may use enums or another clean representation.
+
+Use one record for each prayer/date combination.
+
+Example:
+
+    2026-09-30 | FAJR     | COMPLETED
+    2026-09-30 | DHUHR    | COMPLETED
+    2026-09-30 | ASR      | MISSED
+    2026-09-30 | MAGHRIB  | COMPLETED
+    2026-09-30 | ISHA     | PENDING
+
+Add appropriate database constraints/indexes so duplicate records for the same
+date/prayer cannot occur.
+
+Use Room migrations properly when the schema changes.
+
+
+================================================================================
+6. IMPORTANT STATUS LOGIC
+================================================================================
+Do not treat every unchecked checkbox as permanently "missed."
+
+The application must understand the difference between:
+
+    Future prayer      -> PENDING
+    Current day prayer -> PENDING until the user marks it completed
+    Historical prayer  -> for previous dates, an unchecked prayer can be
+                          treated as missed
+
+However, users must still be able to manually edit historical records.
+
+For example, the user should be able to open:
+
+    September 15, 2026
+
+and change:
+
+    Fajr     Missed
+    Dhuhr    Completed
+    Asr      Completed
+    Maghrib  Missed
+    Isha     Completed
+
+to the desired state.
+
+Make the logic predictable and document it.
+
+
+================================================================================
+7. HOME SCREEN
+================================================================================
+Create a beautiful but minimal home screen.
+
+Example structure:
+
+    Good evening
+
+    Wednesday
+    30 September 2026
+
+    Today's Progress
+
+    ########..  4 / 5
+
+    Fajr        v
+    Dhuhr       v
+    Asr         v
+    Maghrib     v
+    Isha        o
+
+    4 completed
+    1 remaining
+
+The design does not have to look exactly like this. Use your own polished UI.
+
+The home screen should provide:
+
+    * Current date.
+    * Current prayer progress.
+    * Five prayers.
+    * Clear completed/uncompleted state.
+    * One-tap interaction.
+    * Overall daily progress.
+    * Access to calendar.
+    * Access to statistics.
+
+Do not make the screen visually crowded.
+
+
+================================================================================
+8. PRAYER CHECKLIST
+================================================================================
+Each prayer should have a visually clear state. For example:
+
+    v Completed
+    o Pending
+    ! Missed
+
+Use appropriate visual hierarchy.
+
+When tapping a prayer:
+
+    Pending -> Completed
+
+If the user taps again, either:
+
+    Completed -> Pending
+
+or provide a clear edit mechanism.
+
+The interaction should never create ambiguous states.
+
+Add subtle animations where useful, but do not over-animate the app.
+
+
+================================================================================
+9. CALENDAR
+================================================================================
+The calendar is one of the most important features.
+
+Create a dedicated Prayer Calendar screen.
+
+The user should be able to:
+
+    * Navigate between months.
+    * Select any date.
+    * Quickly see prayer completion status.
+    * Open a specific date.
+    * Edit that date's prayers.
+
+Each day should visually indicate its overall prayer state. For example:
+
+    Green   = all prayers completed
+    Yellow  = partially completed
+    Red     = missed prayers
+    Grey    = future/not tracked
+
+Use a tasteful, accessible visual system rather than relying only on colors.
+
+When a date is selected, display:
+
+    30 September 2026
+
+    Fajr       v Completed
+    Dhuhr      v Completed
+    Asr        x Missed
+    Maghrib    v Completed
+    Isha       v Completed
+
+The calendar should make historical tracking extremely easy.
+
+
+================================================================================
+10. MONTHLY STATISTICS
+================================================================================
+Create a Statistics screen.
+
+The user should be able to see:
+
+    September 2026
+
+    Completed    128
+    Missed        22
+    Completion  85.3%
+
+Also show:
+
+    * Total prayers expected.
+    * Total completed prayers.
+    * Total missed prayers.
+    * Completion percentage.
+    * Average prayers completed per day.
+    * Days with all five prayers completed.
+    * Days with at least one missed prayer.
+
+Include a visual chart where appropriate.
+
+Do not make charts unnecessarily complicated.
+
+
+================================================================================
+11. YEARLY STATISTICS
+================================================================================
+Allow the user to select a year.
+
+Example:
+
+    2026
+
+    Completed   1,421
+    Missed        404
+    Completion   77.9%
+
+Provide useful breakdowns such as:
+
+    Fajr       81%
+    Dhuhr      88%
+    Asr        76%
+    Maghrib    92%
+    Isha       79%
+
+The exact percentages should always be calculated from the stored data rather
+than hardcoded.
+
+
+================================================================================
+12. CUSTOM DATE RANGE
+================================================================================
+This is mandatory.
+
+The user must be able to select:
+
+    From: 01 Jan 2026
+    To:   30 Sep 2026
+
+Then display statistics specifically for that range. Examples:
+
+    Selected Period
+
+    01 Jan 2026 -> 30 Sep 2026
+
+    Total Prayers:       1,370
+    Completed:           1,145
+    Missed:                225
+    Completion Rate:     83.6%
+
+Also provide per-prayer analysis:
+
+    Fajr       78%
+    Dhuhr      88%
+    Asr        82%
+    Maghrib    91%
+    Isha       79%
+
+The calculations must correctly handle:
+
+    * Partial months.
+    * Partial years.
+    * Leap years.
+    * Different month lengths.
+    * Today's date.
+    * Future dates.
+    * Empty date ranges.
+    * No recorded data.
+
+
+================================================================================
+13. PRAYER-SPECIFIC STATISTICS
+================================================================================
+Allow the user to filter statistics by prayer.
+
+Example:
+
+    All
+    Fajr
+    Dhuhr
+    Asr
+    Maghrib
+    Isha
+
+Selecting Fajr should show only Fajr statistics. For example:
+
+    Fajr
+
+    Completed: 245
+    Missed: 31
+    Completion: 88.8%
+
+    Best streak: 14 days
+    Current streak: 6 days
+
+
+================================================================================
+14. STREAKS
+================================================================================
+Add streak tracking as a secondary feature. Examples:
+
+    Current streak   7 days
+    Best streak     21 days
+
+Define exactly what constitutes a streak.
+
+Recommended definition: a day counts toward a full-prayer streak only when all
+five prayers are completed.
+
+Also allow per-prayer streaks in statistics. Example:
+
+    Fajr streak
+    Current: 6 days
+    Best: 14 days
+
+Test streak calculations carefully.
+
+
+================================================================================
+15. EMPTY STATE
+================================================================================
+Design good empty states.
+
+If the user has no history:
+
+    Your prayer journey starts here.
+
+    Mark your first prayer to begin
+    building your personal history.
+
+Do not show meaningless "0%", "0 prayers", "0 missed" without context.
+
+
+================================================================================
+16. EDIT HISTORICAL DATA
+================================================================================
+The user must be able to edit past dates.
+
+Example flow:
+
+    Calendar -> Select date -> Prayer details -> Edit status
+
+This is important because users may:
+
+    * forget to record a prayer,
+    * make corrections,
+    * record historical information,
+    * accidentally tap the wrong prayer.
+
+
+================================================================================
+17. SETTINGS
+================================================================================
+Create a simple Settings screen. Include:
+
+    Appearance
+        * Light
+        * Dark
+        * System Default
+
+    Notifications
+        * On/Off
+
+    Data
+        * Export Data
+        * Import Data
+        * Reset All Data
+
+    About
+        * App version
+        * Privacy
+        * Architecture information
+
+Do not require account registration.
+
+
+================================================================================
+18. BACKUP / EXPORT
+================================================================================
+Because the application is local-first, provide a simple export mechanism.
+
+Allow users to export their prayer history into a portable format, preferably
+JSON or CSV. Ideally support both.
+
+Example JSON:
+
+    {
+      "date": "2026-09-30",
+      "prayers": {
+        "fajr": "completed",
+        "dhuhr": "completed",
+        "asr": "missed",
+        "maghrib": "completed",
+        "isha": "completed"
+      }
+    }
+
+Allow users to import their data again.
+
+Handle malformed import files gracefully.
+
+
+================================================================================
+19. PRIVACY
+================================================================================
+Privacy should be a core feature.
+
+The MVP should require:
+
+    * No account.
+    * No backend.
+    * No cloud database.
+    * No analytics SDK.
+    * No advertising SDK.
+    * No unnecessary permissions.
+    * No transmission of prayer history to external servers.
+
+Prayer history should remain on the device unless the user explicitly exports
+it.
+
+Clearly document this in the README.
+
+
+================================================================================
+20. AI / SMART FEATURE
+================================================================================
+Add an optional AI-like smart feature, but it must not make the application
+dependent on a paid AI API.
+
+There must be:
+
+    NO REQUIRED OpenAI API
+    NO REQUIRED Gemini API
+    NO REQUIRED subscription
+    NO backend AI service
+    NO API key required
+
+The app must remain fully functional offline and free.
+
+Instead, implement a lightweight local Smart Insights engine. Examples:
+
+If the user consistently misses Fajr:
+
+    Smart Insight
+
+    Fajr is currently your most frequently missed prayer.
+    Your Fajr completion rate over the last 30 days is 62%.
+
+    Your strongest completion period is Maghrib,
+    with a 94% completion rate.
+
+Other possible insights:
+
+    You completed all five prayers on 5 of the last 7 days.
+    Your completion rate improved by 12% compared with the previous 30 days.
+    Fajr is the prayer you miss most frequently.
+    You have maintained a full-prayer streak for 6 days.
+
+These insights should be generated from local data using deterministic
+rules/statistics.
+
+Do not pretend this is a cloud LLM. Call it something such as "Smart Insights"
+rather than falsely claiming that a remote AI model generated it.
+
+
+================================================================================
+21. OPTIONAL FUTURE AI ARCHITECTURE
+================================================================================
+Design the code so an actual AI model could be added later.
+
+Create an abstraction such as:
+
+    InsightEngine
+
+with an implementation:
+
+    LocalInsightEngine
+
+Later another implementation could theoretically be:
+
+    OnDeviceAiInsightEngine
+
+But the application must not depend on it.
+
+The current app should build and run entirely offline.
+
+Do not add an on-device ML model merely for the sake of calling something "AI"
+if it increases APK size or complexity without providing meaningful value.
+
+
+================================================================================
+22. UI/UX REQUIREMENTS
+================================================================================
+The application should look polished enough to be released publicly.
+
+Design principles:
+
+    * Clean. Minimal. Calm. Modern.
+    * Islamic-inspired without excessive decoration.
+    * Excellent typography.
+    * Good spacing.
+    * Rounded cards where appropriate.
+    * Subtle elevation.
+    * Clear icons.
+    * Excellent dark mode.
+    * Accessible contrast.
+    * Touch targets suitable for mobile.
+    * No clutter.
+    * No unnecessary animations.
+
+Do not use cheesy Islamic graphics everywhere.
+
+Avoid excessive gold gradients, mosque silhouettes, decorative Arabic
+calligraphy, glowing effects, complex backgrounds.
+
+The application should feel like a premium modern productivity app with a subtle
+Islamic identity.
+
+
+================================================================================
+23. THEME
+================================================================================
+Create a custom Material 3 theme.
+
+Have:
+
+    Light Theme
+    Dark Theme
+    System Theme
+
+Use a sophisticated color palette. Potential direction:
+
+    * Deep green / sage.
+    * Warm neutral surfaces.
+    * Off-white backgrounds.
+    * Muted accent colors.
+    * High readability.
+
+Do not blindly copy these colors; choose a cohesive palette.
+
+Define colors centrally in the theme.
+
+
+================================================================================
+24. ACCESSIBILITY
+================================================================================
+The application must support:
+
+    * Screen readers.
+    * Content descriptions.
+    * Adequate contrast.
+    * Large text where possible.
+    * Minimum touch target sizes.
+    * Semantic labels for prayer controls.
+    * Clear non-color indicators for status.
+
+Example: a completed prayer should not communicate completion through green
+alone. It should also have a "Completed" label/check indicator.
+
+
+================================================================================
+25. LOCALIZATION READINESS
+================================================================================
+Build the app with localization in mind.
+
+Do not hardcode user-visible strings inside composables.
+
+Use Android string resources.
+
+Initially support English, but structure the application so Urdu and Arabic can
+be added later.
+
+Make sure dates and numbers are locale-aware.
+
+
+================================================================================
+26. DATE HANDLING
+================================================================================
+Be extremely careful with date handling.
+
+Use proper java.time APIs.
+
+Avoid storing dates as formatted UI strings.
+
+Store dates in a consistent database representation.
+
+Handle:
+
+    * Local timezone.
+    * Date transitions.
+    * Month changes.
+    * Year changes.
+    * Leap years.
+    * Device timezone changes.
+
+The prayer tracker is fundamentally date-based, so incorrect date handling is
+unacceptable.
+
+
+================================================================================
+27. NO INTERNET DEPENDENCY
+================================================================================
+The core application must function without internet.
+
+After installing the APK and disabling Wi-Fi/mobile data, the user should still
+be able to:
+
+    * Open the app.
+    * View history.
+    * Mark prayers.
+    * Navigate calendar.
+    * View statistics.
+    * View Smart Insights.
+    * Export data.
+
+No network connection should be necessary.
+
+
+================================================================================
+28. NOTIFICATIONS
+================================================================================
+Notifications can be implemented if they can be done without requiring a
+backend.
+
+For the MVP, it is acceptable to support local reminder notifications.
+
+However:
+
+    * Do not build a complicated prayer-time calculation system unless
+      necessary.
+    * Do not require location permission for the core prayer tracker.
+    * Do not make prayer-time accuracy part of this MVP.
+
+The core product is tracking, not determining prayer times.
+
+Build the notification architecture so prayer reminders could be expanded later.
+
+
+================================================================================
+29. NAVIGATION
+================================================================================
+Use a simple navigation structure.
+
+Suggested bottom navigation:
+
+    Home
+    Calendar
+    Statistics
+    Settings
+
+Do not create too many navigation destinations.
+
+The user should reach any major feature within one or two taps.
+
+
+================================================================================
+30. ANIMATIONS
+================================================================================
+Use subtle animations for:
+
+    * Completing a prayer.
+    * Progress updates.
+    * Calendar transitions.
+    * Statistics loading.
+
+Avoid excessive animations.
+
+Animations must not interfere with usability.
+
+
+================================================================================
+31. PERFORMANCE
+================================================================================
+The app should feel instant.
+
+Requirements:
+
+    * Fast startup.
+    * No unnecessary database queries.
+    * Use Flow/StateFlow appropriately.
+    * Perform database work off the main thread.
+    * Avoid unnecessary recompositions.
+    * Avoid loading entire datasets when a range query is sufficient.
+
+The app should remain responsive even after several years of prayer history.
+
+
+================================================================================
+32. TESTING
+================================================================================
+Do not consider the application complete without testing.
+
+Write tests for:
+
+    DATABASE
+        * Insert prayer.
+        * Update prayer.
+        * Retrieve prayer.
+        * Prevent duplicates.
+        * Delete/reset data.
+
+    STATISTICS
+        * Daily totals.
+        * Monthly totals.
+        * Yearly totals.
+        * Custom range.
+        * Per-prayer statistics.
+        * Completion percentage.
+        * Missed-prayer count.
+        * Empty data.
+        * Leap year.
+        * Month boundaries.
+
+    STREAKS
+        * One-day streak.
+        * Multi-day streak.
+        * Broken streak.
+        * Current streak.
+        * Best streak.
+        * Per-prayer streak.
+        * Full-five-prayer streak.
+
+    UI (at minimum)
+        * Mark prayer completed.
+        * Undo completed prayer.
+        * Navigate to calendar.
+        * Select previous date.
+        * Change historical prayer state.
+        * Statistics update after changing data.
+
+
+================================================================================
+33. ERROR HANDLING
+================================================================================
+The app should fail gracefully. Examples:
+
+    * Database failure.
+    * Invalid imported file.
+    * Duplicate imported records.
+    * Corrupted import.
+    * Empty statistics range.
+    * Invalid date range.
+
+Never crash because the user selected an unusual date or imported invalid data.
+
+
+================================================================================
+34. DATA RESET
+================================================================================
+Provide:
+
+    Settings -> Reset All Data
+
+This must have a confirmation dialog:
+
+    Reset all prayer history?
+
+    This action cannot be undone.
+
+    Cancel      Reset
+
+Do not accidentally erase data with a single tap.
+
+
+================================================================================
+35. APP ICON
+================================================================================
+Create a simple original app icon.
+
+It should:
+
+    * Work on Android launchers.
+    * Look good at small sizes.
+    * Fit the calm prayer-tracker identity.
+    * Avoid copying another application's branding.
+
+Include adaptive icon support where practical.
+
+
+================================================================================
+36. README.md
+================================================================================
+The final repository/project must contain a detailed README.md.
+
+It must document:
+
+    PROJECT OVERVIEW      - what the app does.
+
+    TECH STACK            - explicitly list:
+                                Kotlin
+                                Jetpack Compose
+                                Material 3
+                                Room
+                                DataStore
+                                Coroutines
+                                Flow
+                                Navigation Compose
+                                MVVM
+                                Repository Pattern
+                            and the actual versions used.
+
+    ARCHITECTURE          - explain:
+                                UI -> ViewModel -> Use Cases -> Repository
+                                   -> Room / DataStore
+                            Include a simple architecture diagram.
+
+    FOLDER STRUCTURE      - explain the purpose of the major directories.
+
+    DATABASE DESIGN       - entities, fields, relationships, status values,
+                            indexes, migrations.
+
+    STATISTICS LOGIC      - explain exactly how completed prayers, missed
+                            prayers, percentages, streaks and date ranges are
+                            calculated.
+
+    SMART INSIGHTS        - explain how the local insight engine works and why
+                            no paid AI service is required.
+
+    BUILD INSTRUCTIONS    - provide exact commands, for example:
+                                ./gradlew assembleDebug
+                                ./gradlew assembleRelease
+
+    APK LOCATION          - clearly state where the generated APK will be, for
+                            example:
+                                app/build/outputs/apk/release/app-release.apk
+                            Use the actual generated location.
+
+    INSTALL INSTRUCTIONS  - explain how to install the APK using adb install,
+                            and how to install manually on a phone.
+
+    TESTING               - document how to run ./gradlew test and
+                            Android/instrumentation tests where applicable.
+
+    LIMITATIONS / FUTURE  - clearly document anything intentionally excluded
+                            from the MVP.
+
+
+================================================================================
+37. APK REQUIREMENT - EXTREMELY IMPORTANT
+================================================================================
+The final result must include a buildable APK.
+
+Do not stop after writing source code.
+
+At the end:
+
+    1. Build the project.
+    2. Run tests.
+    3. Fix compilation errors.
+    4. Fix test failures.
+    5. Generate the APK.
+    6. Verify the APK exists.
+    7. Provide the exact APK path.
+    8. Provide installation instructions.
+
+Preferably generate both Debug APK and Release APK.
+
+If creating a signed release APK is not possible because no signing key is
+available, still generate the release build if technically possible and clearly
+explain the signing status.
+
+Do not falsely claim that an APK was generated if the build failed.
+
+
+================================================================================
+38. FINAL DELIVERABLES
+================================================================================
+The final output must contain:
+
+    1. Complete Android source code
+    2. Working Gradle project
+    3. APK
+    4. README.md
+    5. Automated tests
+    6. App icon/assets
+
+The minimum important artifact is:
+
+    <project>/app/build/outputs/apk/release/<apk-name>.apk
+
+
+================================================================================
+39. FINAL VERIFICATION CHECKLIST
+================================================================================
+Before declaring the project complete, verify:
+
+    [ ] Project opens successfully
+    [ ] Gradle dependencies resolve
+    [ ] App compiles
+    [ ] Unit tests pass
+    [ ] Android tests pass where applicable
+    [ ] APK is generated
+    [ ] APK exists at the reported location
+    [ ] APK can be installed
+    [ ] App launches
+    [ ] Home screen works
+    [ ] Prayer checklist works
+    [ ] Calendar works
+    [ ] Historical editing works
+    [ ] Monthly statistics work
+    [ ] Yearly statistics work
+    [ ] Custom date range works
+    [ ] Missed-prayer calculation works
+    [ ] Completion percentage works
+    [ ] Streak calculations work
+    [ ] Data survives app restart
+    [ ] Data survives device reboot
+    [ ] Export works
+    [ ] Import works
+    [ ] Reset data works
+    [ ] Dark mode works
+    [ ] Settings work
+    [ ] Smart Insights work offline
+    [ ] No required API key exists
+    [ ] No required backend exists
+    [ ] README.md is complete
+
+
+================================================================================
+40. IMPORTANT IMPLEMENTATION RULES
+================================================================================
+DO NOT:
+
+    * give me only pseudocode;
+    * give me only a design;
+    * stop at an MVP mockup;
+    * leave TODO placeholders for core functionality;
+    * require an API key;
+    * require a backend;
+    * require Firebase unless genuinely necessary;
+    * require a paid service;
+    * use fake statistics;
+    * hardcode statistics;
+    * store all application state only in memory;
+    * claim the APK was generated when it was not;
+    * copy another app's UI or branding.
+
+DO:
+
+    * build the actual application;
+    * use production-quality Kotlin;
+    * keep the architecture maintainable;
+    * use local persistence;
+    * test important business logic;
+    * generate the APK;
+    * document the architecture;
+    * document build/install commands;
+    * report any limitation honestly.
+
+
+================================================================================
+41. DEVELOPMENT STRATEGY
+================================================================================
+Work in this order:
+
+    PHASE 1 - PROJECT SETUP
+        Create the Android project and establish Kotlin, Compose, Material 3,
+        architecture, Room, DataStore, Navigation.
+
+    PHASE 2 - DATABASE
+        Implement entities, DAO, database, repository, data migrations.
+
+    PHASE 3 - CORE TRACKING
+        Implement today's screen, prayer checklist, completion state,
+        historical editing.
+
+    PHASE 4 - CALENDAR
+        Implement monthly calendar, status indicators, date selection,
+        historical editing.
+
+    PHASE 5 - STATISTICS
+        Implement daily, monthly, yearly, custom date-range, prayer-specific
+        statistics, missed-prayer calculations, streak calculations.
+
+    PHASE 6 - SMART INSIGHTS
+        Implement local InsightEngine.
+
+    PHASE 7 - SETTINGS / EXPORT
+        Implement theme, export, import, reset data.
+
+    PHASE 8 - TESTING
+        Test all important business logic.
+
+    PHASE 9 - UI POLISH
+        Review spacing, typography, animations, accessibility, dark mode,
+        empty states.
+
+    PHASE 10 - RELEASE
+        Build APK, verify it, and provide it.
+
+
+================================================================================
+42. YOUR FINAL RESPONSE
+================================================================================
+When everything is completed, give a concise final report containing:
+
+    Project:        <name>
+    Stack:          <stack summary>
+    Architecture:   <architecture summary>
+    APK:            <exact APK path>
+    README:         <exact README path>
+    Tests:          <test result>
+    Build:          <build result>
+    Installation:   <installation command>
+
+Most importantly: do not finish the task until you have made a serious attempt
+to produce the actual .apk file.
+
+If something prevents APK generation, clearly report the exact blocker and
+provide the exact commands required to generate it locally.
+
+The end goal is not a code sample.
+
+The end goal is a complete, installable Android prayer-tracker application.
+
+
+================================================================================
+RECOMMENDED PRODUCT DIRECTION
+================================================================================
+Keep the first version focused on Prayer Tracking + Calendar + Statistics +
+Smart Insights, rather than trying to turn it into another all-in-one Islamic
+app. Current apps already combine prayer tracking with features such as Quran,
+Qibla, Azkar, fasting and other utilities, but this app can differentiate by
+being much more focused and privacy-first. [1]
+
+For the "AI" component, explicitly do not add a cloud LLM dependency. A local
+Smart Insights engine gives AI-style personalization while keeping the app
+free, offline, private, and easy to build.
+
+
+================================================================================
+REFERENCES
+================================================================================
+[1] Muslim Pro | Features
+    https://www.muslimpro.com/features/
+
+[2] Athan - Apps on Google Play
+    https://play.google.com/store/apps/details?hl=en&id=com.jo.athan.app
+
+[3] AEP guideline: Quality - Jetpack Compose | Apps Experience Program |
+    Android Developers
+    https://developer.android.com/distribute/aep/aep-req-jetpack-compose
+
+[4] App Architecture: Data Layer - DataStore | Android Developers
+    https://developer.android.com/topic/libraries/architecture/datastore
+
+================================================================================
+ END OF BRIEF
+================================================================================

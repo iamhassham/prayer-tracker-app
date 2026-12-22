@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Salah Tracker</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_calendar">Calendar</string>
+    <string name="nav_statistics">Statistics</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Prayers -->
+    <string name="prayer_fajr">Fajr</string>
+    <string name="prayer_dhuhr">Dhuhr</string>
+    <string name="prayer_asr">Asr</string>
+    <string name="prayer_maghrib">Maghrib</string>
+    <string name="prayer_isha">Isha</string>
+    <string name="prayer_all">All prayers</string>
+
+    <!--
+      Arabic names, shown alongside the transliterated ones. Proper nouns in Arabic
+      script, so they are never translated for other locales.
+    -->
+    <string name="prayer_fajr_arabic" translatable="false">الفجر</string>
+    <string name="prayer_dhuhr_arabic" translatable="false">الظهر</string>
+    <string name="prayer_asr_arabic" translatable="false">العصر</string>
+    <string name="prayer_maghrib_arabic" translatable="false">المغرب</string>
+    <string name="prayer_isha_arabic" translatable="false">العشاء</string>
+
+    <!-- Status -->
+    <string name="status_completed">Completed</string>
+    <string name="status_pending">Pending</string>
+    <string name="status_missed">Missed</string>
+
+    <!-- Greetings -->
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
+    <string name="greeting_night">Peaceful night</string>
+
+    <!-- Home -->
+    <string name="home_today_progress">Today\u2019s progress</string>
+    <string name="home_progress_fraction">%1$d / %2$d</string>
+    <string name="home_completed_count">%1$d completed</string>
+    <string name="home_remaining_count">%1$d remaining</string>
+    <string name="home_missed_count">%1$d missed</string>
+    <string name="home_hero_future">This day has not arrived yet.</string>
+    <string name="home_hero_completed_and_remaining">%1$d completed, %2$d still to go</string>
+    <string name="home_hero_completed_and_missed">%1$d completed, %2$d missed</string>
+    <string name="home_all_done">All five prayers completed today. May they be accepted.</string>
+    <string name="home_prayers_title">Prayers</string>
+    <string name="home_streak_current">Current streak</string>
+    <string name="home_streak_best">Best streak</string>
+    <string name="home_streak_days">%1$d days</string>
+    <string name="home_streak_day">%1$d day</string>
+    <string name="home_streak_none">No streak yet</string>
+    <string name="home_viewing_past_date">Viewing a past date</string>
+    <string name="home_back_to_today">Back to today</string>
+    <string name="home_previous_day">Previous day</string>
+    <string name="home_next_day">Next day</string>
+    <string name="home_mark_all">Mark all completed</string>
+
+    <!-- Insights -->
+    <string name="insights_title">Smart Insights</string>
+    <string name="insights_subtitle">Generated on this device from your own history</string>
+    <string name="insight_perfect_days">You completed all five prayers on %1$d of the last %2$d days.</string>
+    <string name="insight_weakest_prayer">%1$s is the prayer you miss most often — %2$d%% completion over the last %3$d days.</string>
+    <string name="insight_strongest_prayer">%1$s is your strongest prayer at %2$d%% completion.</string>
+    <string name="insight_trend_up">Your completion rate improved by %1$d points compared with the previous %2$d days.</string>
+    <string name="insight_trend_down">Your completion rate dropped by %1$d points compared with the previous %2$d days.</string>
+    <string name="insight_active_streak">You have kept a full-prayer streak for %1$d days.</string>
+    <string name="insight_not_enough_data">Keep logging for a few more days and your personal insights will appear here.</string>
+
+    <!-- Empty states -->
+    <string name="empty_home_title">Your prayer journey starts here</string>
+    <string name="empty_home_body">Mark your first prayer to begin building your personal history.</string>
+    <string name="empty_statistics_title">Nothing to summarise yet</string>
+    <string name="empty_statistics_body">Once you record prayers, your completion rates, streaks and trends will appear here.</string>
+    <string name="empty_range_title">No prayers in this period</string>
+    <string name="empty_range_body">Choose a different date range, or start recording prayers for these days.</string>
+
+    <!-- Calendar -->
+    <string name="calendar_title">Prayer calendar</string>
+    <string name="calendar_previous_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <string name="calendar_legend_complete">All completed</string>
+    <string name="calendar_legend_partial">Partly completed</string>
+    <string name="calendar_legend_missed">Missed prayers</string>
+    <string name="calendar_legend_untracked">Not tracked</string>
+    <string name="calendar_month_summary">%1$d of %2$d prayers completed this month</string>
+    <string name="calendar_day_accessibility">%1$s, %2$d of 5 completed, %3$d missed</string>
+    <string name="calendar_edit_hint">Tap a prayer to change its status. Long-press for more options.</string>
+    <string name="calendar_today">Today</string>
+    <string name="calendar_jump_to_today">Jump to today</string>
+
+    <!-- Statistics -->
+    <string name="statistics_title">Statistics</string>
+    <string name="statistics_period_month">Month</string>
+    <string name="statistics_period_year">Year</string>
+    <string name="statistics_period_custom">Custom</string>
+    <string name="statistics_completed">Completed</string>
+    <string name="statistics_missed">Missed</string>
+    <string name="statistics_completion">Completion</string>
+    <string name="statistics_expected">Expected</string>
+    <string name="statistics_pending">Pending</string>
+    <string name="statistics_average_per_day">Average per day</string>
+    <string name="statistics_perfect_days">Days with all five</string>
+    <string name="statistics_days_with_missed">Days with a missed prayer</string>
+    <string name="statistics_per_prayer">Per-prayer completion</string>
+    <string name="statistics_filter_label">Filter by prayer</string>
+    <string name="statistics_streak_section">Streaks</string>
+    <string name="statistics_streak_full">Full-prayer streak</string>
+    <string name="statistics_streak_prayer">%1$s streak</string>
+    <string name="statistics_streak_definition">A day counts towards a full-prayer streak only when all five prayers are completed. Today never breaks a streak until it is over.</string>
+    <string name="statistics_select_range">Select date range</string>
+    <string name="statistics_range_from">From</string>
+    <string name="statistics_range_to">To</string>
+    <string name="statistics_range_invalid">The start date must be on or before the end date.</string>
+    <string name="statistics_selected_period">Selected period</string>
+    <string name="statistics_previous_period">Previous period</string>
+    <string name="statistics_next_period">Next period</string>
+    <string name="statistics_trend_title">Daily completion</string>
+    <string name="statistics_trend_caption">Each bar is one day in the selected period.</string>
+    <string name="statistics_no_percentage">—</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_system">System default</string>
+    <string name="settings_dynamic_color">Use wallpaper colours</string>
+    <string name="settings_dynamic_color_summary">Material You palette on Android 12 and later</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_reminder">Daily reminder</string>
+    <string name="settings_reminder_summary">A single local reminder to log your prayers</string>
+    <string name="settings_reminder_time">Reminder time</string>
+    <string name="settings_data">Data</string>
+    <string name="settings_export_json">Export as JSON</string>
+    <string name="settings_export_csv">Export as CSV</string>
+    <string name="settings_import">Import data</string>
+    <string name="settings_import_summary">Merges a JSON or CSV backup into your history</string>
+    <string name="settings_reset">Reset all data</string>
+    <string name="settings_reset_summary">Permanently deletes your prayer history</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_privacy_summary">No account, no servers, no analytics. Your prayer history stays on this device and is never transmitted; the app does not even request internet permission.</string>
+    <string name="settings_architecture">Architecture</string>
+    <string name="settings_architecture_summary">Kotlin, Jetpack Compose and Material 3 with MVVM. Compose UI observes ViewModels, which call use cases, which read and write through repositories backed by Room and DataStore.</string>
+    <string name="settings_insights_source">Smart Insights are calculated on this device with plain statistics — no AI service, API key or subscription is involved.</string>
+
+    <!-- Dialogs -->
+    <string name="dialog_reset_title">Reset all prayer history?</string>
+    <string name="dialog_reset_message">This permanently deletes every recorded prayer on this device. This action cannot be undone.</string>
+    <string name="dialog_reset_confirm">Reset</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_done">Done</string>
+    <string name="action_apply">Apply</string>
+    <string name="action_close">Close</string>
+
+    <!-- Feedback -->
+    <string name="toast_export_ready">Backup ready to share</string>
+    <string name="toast_export_failed">Could not create the backup</string>
+    <string name="toast_import_success">Imported %1$d records</string>
+    <string name="toast_import_success_with_skips">Imported %1$d records, skipped %2$d unreadable ones</string>
+    <string name="toast_import_malformed">That file could not be read as a Salah Tracker backup</string>
+    <string name="toast_import_empty">That file contains no prayer records</string>
+    <string name="toast_import_unsupported">That backup was made by a newer version of the app</string>
+    <string name="toast_import_unreadable">The selected file could not be opened</string>
+    <string name="toast_reset_done">All prayer history deleted</string>
+    <string name="toast_generic_error">Something went wrong. Nothing was changed.</string>
+
+    <!-- Accessibility -->
+    <string name="cd_prayer_toggle">%1$s, %2$s. Tap to change status.</string>
+    <string name="cd_progress">%1$d of %2$d prayers completed</string>
+    <string name="cd_status_menu">Set status for %1$s</string>
+    <string name="cd_navigate_back">Navigate back</string>
+    <string name="cd_selected">Selected</string>
+    <string name="cd_chart_summary">Daily completion chart: %1$s prayers completed across %2$d days</string>
+    <string name="cd_prayer_rate">%1$s: %2$s completed</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">Prayer log reminder</string>
+    <string name="notification_channel_description">A daily reminder to record the prayers you completed</string>
+    <string name="notification_reminder_title">Record today\u2019s prayers</string>
+    <string name="notification_reminder_body">Open Salah Tracker to update your prayer log.</string>
+
+    <!-- Share -->
+    <string name="share_backup_title">Share prayer history backup</string>
+</resources>
